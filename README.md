@@ -1,6 +1,15 @@
 # NodoCowork
+## Integrantes: 
 
-Proyecto final (caso A) de **Modelos de Programación**.
+Alejandro Ruiz Gomez - 20242020134
+
+Santiago Tellez - 20242020107
+
+Nelson Navarro - 20242020116
+
+Juan Gonzalez - 20241020089
+
+# Proyecto final (caso A) de **Modelos de Programación**.
 
 NodoCowork es una empresa ficticia que alquila espacios de trabajo por horas o por días: escritorios compartidos, salas de reuniones y un auditorio. Este proyecto es el servicio web para gestionar sus reservas. Con él se pueden consultar los espacios y su disponibilidad, reservar con servicios adicionales, cobrar con la tarifa que corresponda, confirmar o cancelar, pagar con una pasarela externa (simulada) y ver un resumen.
 
