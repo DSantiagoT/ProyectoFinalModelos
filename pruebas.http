@@ -1,0 +1,151 @@
+# Pruebas de la API de NodoCowork.
+# Se ejecutan con la extension "REST Client" de VS Code (o el cliente HTTP de IntelliJ):
+# encima de cada peticion aparece "Send Request".
+# Correrlas EN ORDEN con el servidor recien arrancado (todo vive en memoria, los numeros
+# de reserva empiezan en 1 cada vez que se reinicia).
+# Las mismas pruebas con curl estan en el README (los cuerpos JSON estan en la carpeta pruebas/).
+
+@base = http://localhost:8080
+
+### ===================== F1: espacios =====================
+
+### 1. Listar espacios -> 200
+GET {{base}}/api/espacios
+
+### ===================== F2: crear reservas =====================
+
+### 2. Sala con proyector y cafe, por hora -> 201 (precio 205000)
+POST {{base}}/api/reservas
+Content-Type: application/json
+
+{"espacio": "S-01", "fecha": "2026-12-01", "horaInicio": 9, "horaFin": 12, "cliente": "Ana Torres", "asistentes": 6, "tarifa": "hora", "servicios": ["proyector", "cafe"], "notas": "Reunion de equipo"}
+
+### 3. Escritorio con pase de dia, solo los datos obligatorios -> 201 (precio 72000)
+POST {{base}}/api/reservas
+Content-Type: application/json
+
+{"espacio": "E-01", "fecha": "2026-12-01", "horaInicio": 8, "horaFin": 18, "cliente": "Luis Perez", "tarifa": "dia"}
+
+### 4. Auditorio para un miembro con grabacion y tecnico -> 201 (precio 385000)
+POST {{base}}/api/reservas
+Content-Type: application/json
+
+{"espacio": "A-01", "fecha": "2026-12-01", "horaInicio": 14, "horaFin": 16, "cliente": "Empresa Andina", "miembro": true, "asistentes": 50, "tarifa": "membresia", "servicios": ["grabacion", "tecnico"]}
+
+### ===================== F2: errores =====================
+
+### 5. Se cruza con la reserva 1 -> 409
+POST {{base}}/api/reservas
+Content-Type: application/json
+
+{"espacio": "S-01", "fecha": "2026-12-01", "horaInicio": 10, "horaFin": 11, "cliente": "Marta Gomez", "asistentes": 2}
+
+### 6. Supera la capacidad del escritorio -> 400
+POST {{base}}/api/reservas
+Content-Type: application/json
+
+{"espacio": "E-02", "fecha": "2026-12-01", "horaInicio": 9, "horaFin": 10, "cliente": "Grupo de estudio", "asistentes": 3}
+
+### 7. Fuera del horario (cierra a las 19) -> 400
+POST {{base}}/api/reservas
+Content-Type: application/json
+
+{"espacio": "S-02", "fecha": "2026-12-01", "horaInicio": 18, "horaFin": 20, "cliente": "Pedro Ruiz", "asistentes": 2}
+
+### 8. Domingo (2026-12-06) -> 400
+POST {{base}}/api/reservas
+Content-Type: application/json
+
+{"espacio": "S-02", "fecha": "2026-12-06", "horaInicio": 9, "horaFin": 10, "cliente": "Pedro Ruiz", "asistentes": 2}
+
+### 9. Auditorio por 1 hora (minimo 2) -> 400
+POST {{base}}/api/reservas
+Content-Type: application/json
+
+{"espacio": "A-01", "fecha": "2026-12-01", "horaInicio": 9, "horaFin": 10, "cliente": "Charla corta", "asistentes": 20}
+
+### 10. Tarifa de membresia sin ser miembro -> 400
+POST {{base}}/api/reservas
+Content-Type: application/json
+
+{"espacio": "S-02", "fecha": "2026-12-01", "horaInicio": 9, "horaFin": 10, "cliente": "Pedro Ruiz", "miembro": false, "tarifa": "membresia"}
+
+### 11. Servicio que no existe -> 400
+POST {{base}}/api/reservas
+Content-Type: application/json
+
+{"espacio": "S-02", "fecha": "2026-12-01", "horaInicio": 9, "horaFin": 10, "cliente": "Pedro Ruiz", "servicios": ["pizza"]}
+
+### 12. Espacio que no existe -> 404
+POST {{base}}/api/reservas
+Content-Type: application/json
+
+{"espacio": "X-99", "fecha": "2026-12-01", "horaInicio": 9, "horaFin": 10, "cliente": "Pedro Ruiz"}
+
+### 13. JSON mal escrito -> 400
+POST {{base}}/api/reservas
+Content-Type: application/json
+
+{"espacio": "S-02", "fecha": }
+
+### ===================== F1: disponibilidad =====================
+
+### 14. S-01 de 10 a 11 (ocupada por la reserva 1) -> 200, disponible false
+GET {{base}}/api/espacios/S-01/disponibilidad?fecha=2026-12-01&desde=10&hasta=11
+
+### 15. S-01 de 12 a 14 -> 200, disponible true
+GET {{base}}/api/espacios/S-01/disponibilidad?fecha=2026-12-01&desde=12&hasta=14
+
+### 16. Falta un parametro -> 400
+GET {{base}}/api/espacios/S-01/disponibilidad?fecha=2026-12-01&desde=12
+
+### ===================== F3: consultar =====================
+
+### 17. Consultar la reserva 1 -> 200
+GET {{base}}/api/reservas/1
+
+### 18. Reserva que no existe -> 404
+GET {{base}}/api/reservas/99
+
+### 19. Listar todas las reservas -> 200
+GET {{base}}/api/reservas
+
+### ===================== F4 y F5: estados y pago =====================
+
+### 20. Pagar una reserva PENDIENTE -> 409
+POST {{base}}/api/reservas/1/pago
+Content-Type: application/json
+
+{"tarjeta": "4111111111111111"}
+
+### 21. Confirmar la reserva 1 -> 200 (CONFIRMADA)
+POST {{base}}/api/reservas/1/confirmar
+
+### 22. Pagar con una tarjeta sin fondos -> 402 (sigue CONFIRMADA)
+POST {{base}}/api/reservas/1/pago
+Content-Type: application/json
+
+{"tarjeta": "4111111111110000"}
+
+### 23. Pagar bien -> 200 (FINALIZADA, con referenciaPago)
+POST {{base}}/api/reservas/1/pago
+Content-Type: application/json
+
+{"tarjeta": "4111111111111111"}
+
+### 24. Confirmar una reserva FINALIZADA -> 409
+POST {{base}}/api/reservas/1/confirmar
+
+### 25. Cancelar la reserva 2 -> 200 (CANCELADA)
+POST {{base}}/api/reservas/2/cancelar
+
+### 26. Pagar una reserva CANCELADA -> 409
+POST {{base}}/api/reservas/2/pago
+Content-Type: application/json
+
+{"tarjeta": "4111111111111111"}
+
+### ===================== F6: resumen =====================
+
+### 27. Resumen -> 200: creadas 3, confirmadas 1, canceladas 1, pagadas 1, ingresos 205000
+GET {{base}}/api/resumen

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.1.3</version>
+		<relativePath/> <!-- lookup parent from repository -->
+	</parent>
+	<groupId>edu.modelos</groupId>
+	<artifactId>nodocowork</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name>nodocowork</name>
+	<description>NodoCowork: reservas de espacios de coworking con patrones de diseno y Spring Boot</description>
+	<properties>
+		<!-- Version de Java: 17 o superior. Nunca mayor que el JDK instalado. -->
+		<java.version>17</java.version>
+	</properties>
+	<dependencies>
+		<!-- Spring Web: servidor Tomcat, rutas y conversion a JSON -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+				<configuration>
+					<!-- Hay dos clases con main (esta y consola/App.java): aqui se dice cual arranca Spring -->
+					<mainClass>edu.modelos.nodocowork.NodocoworkApplication</mainClass>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>
